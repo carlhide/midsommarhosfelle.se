@@ -1,6 +1,5 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { createContext, useContext, useState, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
-import { supabase } from '../lib/supabase';
 import { Profile } from '../types/database';
 
 interface AuthContextType {
@@ -18,94 +17,54 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// Mock user for testing (bypass Supabase auth)
+const MOCK_USER: User = {
+  id: '00000000-0000-0000-0000-000000000000',
+  email: 'admin@midsommar.local',
+  role: 'authenticated',
+  aud: 'authenticated',
+  app_metadata: {},
+  user_metadata: {},
+  created_at: new Date().toISOString(),
+  updated_at: new Date().toISOString(),
+} as unknown as User;
+
+const MOCK_PROFILE: Profile = {
+  id: '00000000-0000-0000-0000-000000000000',
+  email: 'admin@midsommar.local',
+  display_name: 'Admin',
+  avatar_url: null,
+  role: 'admin',
+  created_at: new Date().toISOString(),
+  updated_at: new Date().toISOString(),
+};
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchProfile(session.user.id);
-      } else {
-        setLoading(false);
-      }
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        await fetchProfile(session.user.id);
-      } else {
-        setProfile(null);
-        setLoading(false);
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
-
-  const fetchProfile = async (userId: string) => {
-    try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .single();
-
-      if (error && error.code !== 'PGRST116') throw error;
-      setProfile(data);
-    } catch (err) {
-      console.error('Fel vid hämtning av profil:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const signUp = async (email: string, password: string, displayName: string) => {
-    const { data, error } = await supabase.auth.signUp({ email, password });
-    if (error) return { error };
-
-    if (data.user) {
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .insert({ id: data.user.id, email, display_name: displayName, role: 'user' });
-      if (profileError) return { error: profileError };
-    }
-    return { error: null };
-  };
-
-  const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error };
-  };
-
-  const signOut = async () => {
-    await supabase.auth.signOut();
-  };
-
-  const updatePassword = async (newPassword: string) => {
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
-    return { error };
-  };
-
-  const updateProfile = async (updates: Partial<Profile>) => {
-    if (!user) return { error: new Error('Ingen inloggad användare') };
-    const { error } = await supabase.from('profiles').update(updates).eq('id', user.id);
-    if (!error) await fetchProfile(user.id);
-    return { error };
-  };
-
-  const refreshProfile = async () => {
-    if (user) await fetchProfile(user.id);
-  };
+  // Always return mock admin user (bypass auth for testing)
+  const signUp = async () => ({ error: null });
+  const signIn = async () => ({ error: null });
+  const signOut = async () => {};
+  const updatePassword = async () => ({ error: null });
+  const updateProfile = async () => ({ error: null });
+  const refreshProfile = async () => {};
 
   return (
-    <AuthContext.Provider value={{ user, profile, session, loading, signUp, signIn, signOut, updatePassword, updateProfile, refreshProfile }}>
+    <AuthContext.Provider
+      value={{
+        user: MOCK_USER,
+        profile: MOCK_PROFILE,
+        session: null,
+        loading,
+        signUp,
+        signIn,
+        signOut,
+        updatePassword,
+        updateProfile,
+        refreshProfile,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
