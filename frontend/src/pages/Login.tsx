@@ -1,0 +1,98 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Flower2, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { Button } from '../components/ui/Button';
+import { Input } from '../components/ui/Input';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../components/ui/Card';
+import { clsx } from 'clsx';
+
+export function Login() {
+  const { signIn, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+
+    const { error } = await signIn(email, password);
+    if (error) {
+      setError(error.message);
+      setLoading(false);
+      return;
+    }
+    navigate('/');
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-midsommar-cream px-4 py-12">
+      <Card className="w-full max-w-md">
+        <CardHeader className="text-center">
+          <div className="inline-flex items-center justify-center h-14 w-14 rounded-xl bg-midsommar-green mb-4 mx-auto">
+            <Flower2 className="h-8 w-8 text-white" />
+          </div>
+          <CardTitle className="text-2xl">Välkommen tillbaka</CardTitle>
+          <CardDescription>
+            Logga in för att komma åt din midsommarfirma
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            <Input
+              label="E-post"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="din@email.se"
+              required
+              autoComplete="email"
+              disabled={loading}
+            />
+            <div className="relative">
+              <Input
+                label="Lösenord"
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                required
+                autoComplete="current-password"
+                disabled={loading}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-[38px] text-gray-400 hover:text-gray-600"
+                aria-label={showPassword ? 'Dölj lösenord' : 'Visa lösenord'}
+              >
+                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+              </button>
+            </div>
+
+            {error && (
+              <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm" role="alert">
+                {error}
+              </div>
+            )}
+
+            <Button type="submit" className="w-full" size="lg" loading={loading || authLoading}>
+              Logga in
+            </Button>
+          </form>
+        </CardContent>
+        <CardFooter className="justify-center gap-2">
+          <span className="text-sm text-gray-500">Har inte konto?</span>
+          <Link to="/register" className="text-sm font-medium text-midsommar-green hover:underline">
+            Registrera dig
+          </Link>
+        </CardFooter>
+      </Card>
+    </div>
+  );
+}
