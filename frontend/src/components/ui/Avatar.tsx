@@ -1,13 +1,14 @@
-import { ImageHTMLAttributes, forwardRef } from 'react';
+import { ImgHTMLAttributes, forwardRef } from 'react';
 import { clsx } from 'clsx';
 import { User } from 'lucide-react';
 
-interface AvatarProps extends ImageHTMLAttributes<HTMLImageElement> {
+interface AvatarProps {
   src?: string | null;
   alt?: string;
   name?: string;
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   shape?: 'circle' | 'square';
+  className?: string;
 }
 
 const sizeClasses = {

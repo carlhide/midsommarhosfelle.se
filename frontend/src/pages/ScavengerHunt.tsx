@@ -113,7 +113,7 @@ export function ScavengerHunt() {
       alert('Fel vid sparande: ' + dbError.message);
     } else {
       setUploadModalOpen(false);
-      setSelectedFile(null);
+      setUploadFile(null);
       setPreviewUrl('');
       fetchUserProgress();
     }
@@ -225,7 +225,7 @@ export function ScavengerHunt() {
 
       <Modal isOpen={uploadModalOpen} onClose={() => {
         setUploadModalOpen(false);
-        setSelectedFile(null);
+        setUploadFile(null);
         setPreviewUrl('');
       }} title="Ladda upp bevis" size="md">
         {selectedItem && (
