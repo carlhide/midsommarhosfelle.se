@@ -1,11 +1,22 @@
 import { createContext, useContext, useState, ReactNode } from 'react';
-import { User, Session } from '@supabase/supabase-js';
 import { Profile } from '../types/database';
 
+// Mock types (bypass Supabase auth)
+interface MockUser {
+  id: string;
+  email: string;
+  role: string;
+  aud: string;
+  app_metadata: Record<string, unknown>;
+  user_metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}
+
 interface AuthContextType {
-  user: User | null;
+  user: MockUser | null;
   profile: Profile | null;
-  session: Session | null;
+  session: null;
   loading: boolean;
   signUp: (email: string, password: string, displayName: string) => Promise<{ error: Error | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
@@ -18,8 +29,8 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // Mock user for testing (bypass Supabase auth)
-const MOCK_USER: User = {
-  id: '00000000-0000-0000-0000-000000000000',
+const MOCK_USER: MockUser = {
+  id: '00000000-000-000-000-000000000000',
   email: 'admin@midsommar.local',
   role: 'authenticated',
   aud: 'authenticated',
@@ -27,10 +38,10 @@ const MOCK_USER: User = {
   user_metadata: {},
   created_at: new Date().toISOString(),
   updated_at: new Date().toISOString(),
-} as unknown as User;
+};
 
 const MOCK_PROFILE: Profile = {
-  id: '00000000-0000-0000-0000-000000000000',
+  id: '00000000-000-000-000-000000000000',
   email: 'admin@midsommar.local',
   display_name: 'Admin',
   avatar_url: null,
